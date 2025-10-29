@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Varta:wght@300..700&display=swap');
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  text-decoration: none;
+  font-family: "Varta", serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+  scroll-behavior: auto;
+  transition: all 0.3s;
+
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: white;
+  color: #333;
+}
+
+.container{
+  margin: 0 15px;
+}
+
+.form-box{
+  width: 100%;
+  max-width: 450px;
+  padding: 30px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+h2{
+  font-size: 34px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+input{
+  width: 100%;
+  padding: 12px;
+  background: #eee;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+button{
+  width: 100%;
+  padding: 12px;
+  background: #ffc633;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  transition: 0.5x;
+}
+
+button:hover {
+  background: #f7bf30;
+}
+
+p{
+  font-size: 17px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+p a{
+  color: #0ea4e9;
+  text-decoration: none;
+}
+
+p a:hover{
+  text-decoration: underline;
+}
+
+.message{
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.success{
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.error{
+  background-color: #f8d7da;
+  color: #721c24;
+}

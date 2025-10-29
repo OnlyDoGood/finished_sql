@@ -1,0 +1,26 @@
+/* Profile link styles (kept in its own file to avoid global dashboard CSS conflicts) */
+.profile-link-wrap{position:fixed;top:12px;right:12px;z-index:9999}
+.profile-link{display:inline-block;background:#06b6d4;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:600;box-shadow:0 6px 18px rgba(2,6,23,0.12)}
+.profile-link:hover{opacity:0.95}
+@media (max-width:600px){
+  .profile-link-wrap{top:8px;right:8px}
+  .profile-link{padding:6px 10px;font-size:14px}
+}
+
+/* Avatar + dropdown menu inside nav */
+.user-nav{position:relative}
+.avatar-btn{background:transparent;border:0;cursor:pointer;padding:4px;border-radius:6px}
+.avatar-circle{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.95rem}
+.avatar-menu{position:absolute;top:calc(100% + 8px);right:0;display:none;flex-direction:column;gap:6px;min-width:140px;background:var(--card);color:var(--text);padding:6px;border-radius:8px;box-shadow:0 8px 24px rgba(2,6,23,0.12);z-index:999}
+.avatar-menu a{display:block;padding:8px 10px;color:var(--text);text-decoration:none;border-radius:6px}
+.avatar-menu a:hover{background:rgba(0,0,0,0.04)}
+.avatar-menu.open{display:flex}
+
+/* small responsive tweak so menu is centered on tiny screens */
+@media (max-width:480px){
+  .avatar-menu{right:8px;left:auto;min-width:120px}
+}
+
+/* make avatar visually consistent with main nav links */
+.user-nav .avatar-circle{box-shadow:0 2px 6px rgba(0,0,0,0.2);border:2px solid rgba(255,255,255,0.06)}
+.user-nav .avatar-btn{padding:6px}

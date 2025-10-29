@@ -1,0 +1,147 @@
+@import url('https://fonts.googleapis.com/css2?family=Varta:wght@300..700&display=swap');
+
+.auth-page *{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  text-decoration: none;
+  font-family: "Varta", serif;
+  font-optical-sizing: auto;
+  font-weight: 300;
+  font-style: normal;
+  scroll-behavior: auto;
+  transition: all 0.3s;
+
+}
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: white;
+  color: #333;
+}
+
+.auth-page .container{
+  margin: 0 15px;
+}
+
+.auth-page .form-box{
+  width: 100%;
+  max-width: 450px;
+  padding: 30px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  display: none;
+}
+
+.auth-page .form-box.active{
+  display: block;
+}
+
+.auth-page h2{
+  font-size: 34px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.auth-page input{ 
+  width: 100%;
+  padding: 12px;
+  background: #eee;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.auth-page button{
+  width: 100%;
+  padding: 12px;
+  background: #ffc633;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  transition: 0.5x;
+}
+
+.auth-page button:hover {
+  background: #f7bf30;
+}
+
+.auth-page p{
+  font-size: 17px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.auth-page p a{
+  color: #0ea4e9;
+  text-decoration: none;
+}
+
+.auth-page p a:hover{
+  text-decoration: underline;
+}
+
+.auth-page .message{
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-page .success{
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.auth-page .error{
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* Force select boxes to look like input fields */
+.auth-page select {
+  display: block !important;
+  width: 100% !important;
+  padding: 12px !important;
+  background: #eee !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-size: 16px !important;
+  color: #333 !important;
+  margin-bottom: 20px !important;
+  /* appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important; */
+  cursor: pointer;
+}
+
+/* Optional hover/focus effects */
+.auth-page select:hover,
+.auth-page select:focus {
+  background: #e5e5e5 !important;
+  outline: none !important;
+}
+
+/* Add optional custom arrow to replace default dropdown icon */
+.auth-page select {
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%23333' height='12' viewBox='0 0 24 24' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
