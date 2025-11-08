@@ -5,7 +5,7 @@
 
 ?>
 
-<?php include "includes/header-2.php";?>
+<?php include "includes/header.php";?>
 
   </nav> 
     <div class="hero-contact">

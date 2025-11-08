@@ -1,72 +1,72 @@
-document.addEventListener('DOMContentLoaded', function(){
-  var toggle = document.getElementById('sidebarToggle');
-  var sidebar = document.querySelector('.sidebar');
-  var overlay = document.createElement('div');
-  overlay.className = 'overlay';
-  document.body.appendChild(overlay);
-  var themeToggle = document.getElementById('themeToggle');
+document.addEventListener('DOMContentLoaded', function() {
+    var toggle = document.getElementById('sidebarToggle');
+    var sideBar = document.querySelector('.sidebar');
+    var themeToggle = document.getElementById('themeToggle');
 
-  // Theme persistence
-  function setTheme(name){
-    document.documentElement.setAttribute('data-theme', name);
-    try{ localStorage.setItem('site-theme', name); }catch(e){}
-  }
-  function getTheme(){
-    try{ return localStorage.getItem('site-theme'); }catch(e){ return null }
-  }
-  var stored = getTheme();
-  if(stored) setTheme(stored);
-  if(themeToggle){
-    themeToggle.addEventListener('click', function(){
-      var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      var next = current === 'dark' ? 'light' : 'dark';
-      setTheme(next);
-      // update aria-pressed
-      themeToggle.setAttribute('aria-pressed', next === 'dark');
-    });
-  }
-
-  function showSidebar(){
-    sidebar.classList.add('show');
-    overlay.classList.add('show');
-    document.body.style.overflow = 'hidden';
-    sidebar.setAttribute('aria-hidden','false');
-    sidebar.setAttribute('tabindex','-1');
-    // focus trap: focus first focusable element
-    var focusables = sidebar.querySelectorAll('a, button, input, select, textarea');
-    if(focusables.length) focusables[0].focus();
-  }
-  function hideSidebar(){
-    sidebar.classList.remove('show');
-    overlay.classList.remove('show');
-    document.body.style.overflow = '';
-    sidebar.setAttribute('aria-hidden','true');
-    // return focus to toggle
-    if(toggle) toggle.focus();
-  }
-
-  if(toggle){
-    toggle.addEventListener('click', function(e){
-      e.preventDefault();
-      if(sidebar.classList.contains('show')) hideSidebar(); else showSidebar();
-    });
-  }
-
-  overlay.addEventListener('click', hideSidebar);
-
-  // keyboard handling: Escape closes; trap Tab inside sidebar when open
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && sidebar.classList.contains('show')) {
-      hideSidebar();
-      return;
+    // Issue 1: showSidebar() was being called immediately, not passed as a reference.
+    // Corrected to pass the function reference.
+    if (toggle) { // Add a check to ensure the element exists
+        toggle.addEventListener('click', showSidebar);
     }
-    if(e.key === 'Tab' && sidebar.classList.contains('show')){
-      var focusables = Array.prototype.slice.call(sidebar.querySelectorAll('a, button, input, select, textarea'));
-      if (focusables.length === 0) { e.preventDefault(); return; }
-      var first = focusables[0];
-      var last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+
+    function showSidebar() {
+        sideBar.style.display = sideBar.style.display === 'flex' ? 'none' : 'flex';
+        // Issue 2: Transition assignment was incorrect. Should be a string.
+        sideBar.style.transition = '.3s ease-in-out';
     }
-  });
+
+    // This initial call to showSidebar() will execute immediately on DOMContentLoaded.
+    // If you intend for the sidebar to be hidden initially and only shown on toggle,
+    // you might want to remove or adjust this line.
+    // showSidebar();
+
+    // Theme persistence function
+    function setTheme(name) {
+        if (name === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.classList.add('dark-mode');
+            try {
+                document.body.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            document.documentElement.classList.remove('dark-mode');
+            try {
+                document.body.removeAttribute('data-theme');
+            } catch (e) {}
+        }
+        try {
+            localStorage.setItem('site-theme', name);
+        } catch (e) {}
+        // update aria state if toggle exists
+        if (themeToggle) themeToggle.setAttribute('aria-pressed', name === 'dark' ? 'true' : 'false');
+        // debug
+        try {
+            console.debug('Theme set to', name, 'html attr:', document.documentElement.getAttribute('data-theme'));
+        } catch (e) {}
+    }
+
+    function getTheme() {
+        try {
+            return localStorage.getItem('site-theme');
+        } catch (e) {
+            return null;
+        }
+    }
+
+    var stored = getTheme();
+    if (stored) {
+        setTheme(stored);
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // Respect system preference when no explicit stored value
+        setTheme('dark');
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        });
+    }
 });

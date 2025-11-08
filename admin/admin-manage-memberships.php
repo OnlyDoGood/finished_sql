@@ -221,10 +221,10 @@ function esc($s){ return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8'); }
         <tbody>
           <?php foreach($memberships as $m): ?>
           <tr>
-            <td><?= esc($m['full_name']); ?></td>
-            <td><?= esc($m['email']); ?></td>
-            <td><?= esc($m['plan']); ?></td>
-            <td><?= esc($m['duration']); ?></td>
+            <td>Username: <?= esc($m['full_name']); ?></td>
+            <td>Email: <?= esc($m['email']); ?></td>
+            <td>Plan: <?= esc($m['plan']); ?></td>
+            <td>Duration<?= esc($m['duration']); ?></td>
             <td>$<?= esc(number_format($m['amount'], 2)); ?></td>
             <td><?= esc(ucfirst($m['payment_status'])); ?></td>
             <td><?= esc($m['created_at']); ?></td>

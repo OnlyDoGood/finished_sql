@@ -13,4 +13,4 @@
 </head>
 
 <body>
-  <?php include "nav.php";?> 
+  <?php include "navbar.php";?> 

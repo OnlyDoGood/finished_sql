@@ -60,6 +60,27 @@ require_once "../config/function.php";
                     </div>
                   </div>
 
+                  <div class="col-md-12">
+                    <div class="mb-3">
+                      <label>Fitness Goals</label>
+                      <textarea name="fitness_goals" class="form-control" rows="3"><?= htmlspecialchars($user['data']['fitness_goals'] ?? ''); ?></textarea>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label>Target Weight (kg)</label>
+                      <input type="number" step="0.1" name="weight_goal" value="<?= htmlspecialchars($user['data']['weight_goal'] ?? ''); ?>" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label>Target Date</label>
+                      <input type="date" name="target_date" value="<?= htmlspecialchars($user['data']['target_date'] ?? ''); ?>" class="form-control">
+                    </div>
+                  </div>
+
                   <div class="col-md-3">
                     <div class="mb-3">
                       <label>Select Role</label>

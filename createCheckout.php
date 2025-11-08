@@ -42,24 +42,32 @@
     $temp_id = $stmt->insert_id;
     $stmt->close();
 
-    // Create Stripe Checkout Session
-    $session = \Stripe\Checkout\Session::create([
-        'payment_method_types' => ['card'],
-        'line_items' => [[
-            'price_data' => [
-                'currency' => 'usd',
-                'product_data' => [
-                    'name' => "$plan Membership ($duration)",
-                ],
-                'unit_amount' => $amount * 100, // amount in cents
-            ],
-            'quantity' => 1,
-        ]],
-        'mode' => 'payment',
-        'customer_email' => $email,
-        'success_url' => 'https://localhost/php-admin-panel/success.php?session_id={CHECKOUT_SESSION_ID}&temp_id=' . $temp_id,
-        'cancel_url' => 'https://localhost/php-admin-panel/cancel-payment.php',
-    ]);
+  // Create Stripe Checkout Session
+  // Build absolute URLs dynamically so redirects work regardless of local folder name
+  $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+  $host = $_SERVER['HTTP_HOST'];
+  // dirname of the current script (e.g. /fitness)
+  $basePath = rtrim(dirname($_SERVER['PHP_SELF']), '\/');
+  $successUrl = $protocol . '://' . $host . $basePath . '/success.php?session_id={CHECKOUT_SESSION_ID}&temp_id=' . $temp_id;
+  $cancelUrl = $protocol . '://' . $host . $basePath . '/cancel-payment.php';
+
+  $session = \Stripe\Checkout\Session::create([
+    'payment_method_types' => ['card'],
+    'line_items' => [[
+      'price_data' => [
+        'currency' => 'usd',
+        'product_data' => [
+          'name' => "$plan Membership ($duration)",
+        ],
+        'unit_amount' => $amount * 100, // amount in cents
+      ],
+      'quantity' => 1,
+    ]],
+    'mode' => 'payment',
+    'customer_email' => $email,
+    'success_url' => $successUrl,
+    'cancel_url' => $cancelUrl,
+  ]);
 
     header("Location: " . $session->url);
     exit;

@@ -48,7 +48,38 @@
   $profile = null;
   $bmi = null;
   $estCalories = null; // placeholder estimation
-  $stmt = $conn->prepare('SELECT age, weight, height, gender, activity_level, goal, created_at FROM user_profile WHERE user_id = ? LIMIT 1');
+  // Attempt to load coaches from DB (fallback to built-in list if DB unavailable or empty)
+  $coaches = [];
+  $hasCoachesTable = false;
+  // Check if the coaches table exists first to avoid fatal mysqli exceptions
+  $check = $conn->query("SHOW TABLES LIKE 'coaches'");
+  if ($check && $check->num_rows > 0) {
+    $hasCoachesTable = true;
+  }
+  if ($hasCoachesTable) {
+    // Use query instead of prepare to avoid exceptions on some mysqli configurations
+    $res_coach = $conn->query('SELECT id, name FROM coaches ORDER BY name ASC');
+    if ($res_coach) {
+      while ($r = $res_coach->fetch_assoc()) { $coaches[] = $r; }
+      $res_coach->free();
+    }
+  }
+  // Fallback if no coaches found or table missing
+  if (empty($coaches)) {
+    $coaches = [
+      ['id' => 1, 'name' => 'Odogwu'],
+      ['id' => 2, 'name' => 'Habeeb'],
+      ['id' => 3, 'name' => 'Nifex']
+    ];
+  }
+
+  // Ensure a basic CSRF token for the booking form
+  if (session_status() == PHP_SESSION_NONE) session_start();
+  if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+  }
+  // fetch the most recent profile row for this user (in case multiple rows exist)
+  $stmt = $conn->prepare('SELECT age, weight, height, gender, activity_level, goal, created_at FROM user_profile WHERE user_id = ? ORDER BY created_at DESC LIMIT 1');
   if ($stmt) {
     $stmt->bind_param('i', $userId);
     if ($stmt->execute()) { 
@@ -95,6 +126,23 @@
     $stmt->close();
   }
 
+  // Fetch goals from users table for display in dashboard (if present)
+  $userGoals = null;
+  if ($userExists) {
+    $gstmt = $conn->prepare('SELECT fitness_goals, weight_goal, target_date FROM users WHERE id = ? LIMIT 1');
+    if ($gstmt) {
+      $gstmt->bind_param('i', $userId);
+      if ($gstmt->execute()) {
+        $gres = $gstmt->get_result();
+        if ($gres && $gres->num_rows === 1) {
+          $userGoals = $gres->fetch_assoc();
+        }
+        if ($gres) $gres->free();
+      }
+      $gstmt->close();
+    }
+  }
+
 ?>
 
 
@@ -104,53 +152,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — Work-it-out</title>
-  <link rel="stylesheet" href="assets/css/dashboard.css">
-  <style>
-    /* Minimal inline tweaks for the dashboard layout */
-    .dashboard { display:flex; gap:24px; padding:20px; font-family:Arial,Helvetica,sans-serif; }
-    aside.sidebar{ width:220px; background:#0f172a; color:#fff; padding:18px; border-radius:8px }
-    aside.sidebar a{ color:#fff; display:block; margin:8px 0; text-decoration:none }
-    main.main{ flex:1 }
-    .profile-card, .stats-card, .actions-card{ background:#fff; padding:18px; border-radius:8px; box-shadow:0 6px 18px rgba(15,23,42,0.08); margin-bottom:18px }
-    .profile-grid{ display:flex; gap:18px; align-items:center }
-    .profile-grid img{ width:96px; height:96px; border-radius:50%; object-fit:cover }
-    .small{ color:#6b7280; font-size:13px }
-    .stat{ display:inline-block; width:140px; padding:12px; border-radius:6px; background:#f8fafc; text-align:center; margin-right:12px }
-    .actions a{ margin-right:8px }
-  </style>
+  <link rel="stylesheet" href="dashboard.css">
+ 
 </head>
 <body>
-  <div class="dashboard">
-    <aside id="sidebar" class="sidebar" role="navigation" aria-label="Main navigation" aria-hidden="false">
-      <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
-      <div style="text-align:center;margin-bottom:14px"><img src="assets/assets-junior/logo-transparent-png.png" style="width:140px" alt="logo"></div>
+  <div class="dashboard ">
+    <aside id="sidebar" class="sidebar " role="navigation" aria-label="Main navigation" aria-hidden="false">
+      <div class="logo-container"><img style="width: 200px;" src="assets/assets-junior/logo-transparent-png.png" class="logo-image" alt="logo"></div>
       <nav>
-        <a href="dashboard.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 13h8V3H3v10zM3 21h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z" fill="currentColor"/></svg>Overview</a>
-        <a href="index.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l9 8h-3v9h-12v-9H3l9-8z" fill="currentColor"/></svg>Home</a>
+        <a href="dashboard.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 13h8V3H3v10zM3 21h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z" fill="currentColor"/></svg>Overview</a>
+        <a href="index.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l9 8h-3v9h-12v-9H3l9-8z" fill="currentColor"/></svg>Home</a>
 
-        <a href="schedule.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h5v5H7v-5zM3 5h18v14H3V5zm2-3v2h2V2h2v2h6V2h2v2h2v2H5V2z" fill="currentColor"/></svg>Schedule</a>
+        <a href="schedule.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10h5v5H7v-5zM3 5h18v14H3V5zm2-3v2h2V2h2v2h6V2h2v2h2v2H5V2z" fill="currentColor"/></svg>Schedule</a>
 
-        <a href="team.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z" fill="currentColor"/></svg>Coaches</a>
+        <a href="team.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z" fill="currentColor"/></svg>Coaches</a>
 
-        <a href="membership.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7h20v13H2zM4 9v9h16V9H4zM6 3h12v3H6z" fill="currentColor"/></svg>Membership</a>
+        <a href="membership.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7h20v13H2zM4 9v9h16V9H4zM6 3h12v3H6z" fill="currentColor"/></svg>Membership</a>
+
+        <a href="goals.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" fill="currentColor"/></svg>Goals</a>
 
         <?php if (!empty($_SESSION['plan'])): $planClass = plan_class($_SESSION['plan']); ?>
           <a class="plan-badge plan-<?php echo $planClass; ?>" href="membership.php"><?php echo plan_icon_svg($_SESSION['plan']); ?><span class="plan-text">Plan: <?php echo htmlspecialchars($_SESSION['plan']); ?></span></a>
         <?php endif; ?>
-        <a href="logout.php"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 13v-2H7V8l-5 4 5 4v-3zM20 3h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="currentColor"/></svg>Logout</a>
+        <a href="logout.php"><svg class="icon" width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 13v-2H7V8l-5 4 5 4v-3zM20 3h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" fill="currentColor"/></svg>Logout</a>
       </nav>
      
     </aside>
 
     <main class="main">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <header class="header-content">
+         <button id="sidebarToggle" class="hamburger" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div>
-          <h1 style="margin:0">Hello, <?php echo $username; ?></h1>
+          <h1 class="heading">Hello, <?php echo $username; ?></h1>
           <div class="small">Welcome back — here's your snapshot for today</div>
+          <?php if (!empty($_SESSION['profile_success'])): ?>
+            <div class="profile-success" style="color:#064e3b;margin-top:8px;font-weight:600"><?php echo htmlspecialchars($_SESSION['profile_success']); unset($_SESSION['profile_success']); ?></div>
+          <?php endif; ?>
         </div>
-        <div style="text-align:right">
+        <div class="header-right">
           <div class="small">Member since <?php echo $profile['created_at'] ?? '—'; ?></div>
-          <div style="margin-top:8px">
+          <div class="header-actions">
             <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Toggle color theme"><span class="dot" aria-hidden="true"></span>Theme</button>
           </div>
         </div>
@@ -160,13 +201,13 @@
         <div class="profile-grid" >
           <img src="assets/avatars/default.png" alt="avatar" onerror="this.style.display='none'" />
           <div>
-            <h2 style="margin:0"><?php echo $username; ?></h2>
+            <h2 class="heading"><?php echo $username; ?></h2>
               <?php if ($profile): ?>
               <div class="small">Age: <span id="profile-age"><?php echo htmlspecialchars($profile['age']); ?></span> • Gender: <span id="profile-gender"><?php echo htmlspecialchars($profile['gender']); ?></span></div>
               <div class="small">Weight: <span id="profile-weight"><?php echo htmlspecialchars($profile['weight']); ?></span> kg • Height: <span id="profile-height"><?php echo htmlspecialchars($profile['height']); ?></span> cm</div>
-              <div style="margin-top:8px">
+              <div class="mt-8">
                 <?php if ($bmi !== null): ?>
-                  <strong>BMI:</strong> <span id="profile-bmi"><?php echo $bmi; ?></span> — <span class="small" id="profile-bmi-category"><?php echo ($bmi < 18.5 ? 'Underweight' : ($bmi < 25 ? 'Normal' : ($bmi < 30 ? 'Overweight' : 'Obese'))); ?></span>
+                  <strong class="heading">BMI:</strong> <span class="heading" id="profile-bmi"><?php echo $bmi; ?></span> — <span class="small" id="profile-bmi-category"><?php echo ($bmi < 18.5 ? 'Underweight' : ($bmi < 25 ? 'Normal' : ($bmi < 30 ? 'Overweight' : 'Obese'))); ?></span>
                 <?php else: ?>
                   <span class="small">Complete your profile to see BMI</span>
                 <?php endif; ?>
@@ -178,49 +219,146 @@
         </div>
       </section>
 
-      <section style="display:flex; flex-direction:column; gap:18px;align-items:flex-start">
-        <div style="flex:1">
+      <section class="flex-section">
+        <div class="flex-grow">
           <div class="stats-card">
             <h3 style="margin-top:0">Daily Snapshot</h3>
-            <div style="display:flex;align-items:center">
+            <div class="stats-container">
               <div class="stat">
                 <div class="small">Calories</div>
-                <div style="font-size:20px;font-weight:600"><span id="profile-calories"><?php echo $estCalories ? $estCalories . ' kcal' : '—'; ?></span></div>
+                <div class="stat-value"><span id="profile-calories"><?php echo $estCalories ? $estCalories . ' kcal' : '—'; ?></span></div>
               </div>
               <div class="stat">
                 <div class="small">Workouts this week</div>
-                <div style="font-size:20px;font-weight:600">0</div>
+                <div class="stat-value">0</div>
               </div>
               <div class="stat">
                 <div class="small">Steps</div>
-                <div style="font-size:20px;font-weight:600">0</div>
+                <div class="stat-value">0</div>
               </div>
             </div>
           </div>
 
           <div class="actions-card">
-            <h3 style="margin-top:0">Quick Actions</h3>
+            <h3 style="margin-top:0;margin-bottom:30px;">Quick Actions</h3>
             <div class="actions">
               <a class="btn" href="schedule.php">View Schedule</a>
               <a class="btn" href="profile-edit.php">Edit Profile</a>
             </div>
           </div>
+
+          <div class="profile-card booking-card">
+            <h3 style="margin-top:0">Schedule with a Coach</h3>
+            <?php if (!empty($_SESSION['booking_success'])): ?>
+              <div style="color:var(--success);font-weight:600;margin-bottom:8px"><?php echo htmlspecialchars($_SESSION['booking_success']); unset($_SESSION['booking_success']); ?></div>
+            <?php endif; ?>
+            <?php if (!empty($_SESSION['booking_error'])): ?>
+              <div style="color:var(--error);font-weight:600;margin-bottom:8px"><?php echo htmlspecialchars($_SESSION['booking_error']); unset($_SESSION['booking_error']); ?></div>
+            <?php endif; ?>
+
+            <form id="coachBookingForm" action="book_coach.php" method="post">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+              <label class="small">Coach<br>
+                <select name="coach_id" required>
+                  <option value="">-- Select coach --</option>
+                  <?php foreach ($coaches as $c): ?>
+                    <option value="<?php echo (int)$c['id']; ?>"><?php echo htmlspecialchars($c['name']); ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </label>
+              <div style="height:8px"></div>
+              <label class="small">Date<br>
+                <input type="date" name="date" required min="<?php echo date('Y-m-d'); ?>">
+              </label>
+              <div style="height:8px"></div>
+              <label class="small">Time<br>
+                <input type="time" name="time" required>
+              </label>
+              <div style="height:12px"></div>
+              <button class="btn" type="submit">Book Session</button>
+            </form>
+          </div>
         </div>
 
-        <aside style="width:320px">
+        <aside class="aside-fixed">
           <div class="profile-card">
-            <h3 style="margin-top:0">Goals</h3>
-            <p class="small"><?php echo htmlspecialchars($profile['goal'] ?? 'No goal set'); ?></p>
-          </div>
+              <h3 style="margin-top:0">Goals</h3>
+              <?php if (!empty($userGoals) && !empty($userGoals['fitness_goals'])): ?>
+                <p class="small"><?php echo htmlspecialchars($userGoals['fitness_goals']); ?></p>
+              <?php else: ?>
+                <p class="small">No goal set. <a href="goals.php">Set goals</a></p>
+              <?php endif; ?>
+              <?php if (!empty($userGoals) && (!empty($userGoals['weight_goal']) || !empty($userGoals['target_date']))): ?>
+                <div class="small" style="margin-top:8px">
+                  <?php if (!empty($userGoals['weight_goal'])): ?>
+                    Target weight: <strong><?php echo htmlspecialchars($userGoals['weight_goal']); ?> kg</strong>
+                  <?php endif; ?>
+                  <?php if (!empty($userGoals['target_date'])): ?>
+                    — by <?php echo date('M j, Y', strtotime($userGoals['target_date'])); ?>
+                  <?php endif; ?>
+                </div>
+              <?php endif; ?>
+            </div>
 
           <div class="profile-card">
             <h3 style="margin-top:0">Recent Activity</h3>
-            <p class="small">No recent activity to show.</p>
+            <?php
+              // Fetch recent bookings for this user (last 5)
+              $recentBookings = [];
+              $stmtB = $conn->prepare('SELECT b.id, b.coach_id, b.coach_name, b.date, b.time, b.created_at, c.name AS coach_db_name FROM bookings b LEFT JOIN coaches c ON c.id = b.coach_id WHERE b.user_id = ? ORDER BY b.date DESC, b.time DESC, b.created_at DESC LIMIT 5');
+              if ($stmtB) {
+                $stmtB->bind_param('i', $userId);
+                if ($stmtB->execute()) {
+                  $resB = $stmtB->get_result();
+                  if ($resB) {
+                    while ($r = $resB->fetch_assoc()) { $recentBookings[] = $r; }
+                    $resB->free();
+                  }
+                }
+                $stmtB->close();
+              }
+
+              if (!empty($recentBookings)):
+            ?>
+              <div class="recent-activity">
+                <?php foreach ($recentBookings as $b): ?>
+                  <?php
+                    $isCoach = !empty($b['coach_id']) && (int)$b['coach_id'] > 0;
+                    $label = $isCoach ? 'Coach session' : 'Class booking';
+                    $name = $b['coach_db_name'] ?: $b['coach_name'];
+                    $displayDate = $b['date'] ? date('M j, Y', strtotime($b['date'])) : ($b['created_at'] ? date('M j, Y', strtotime($b['created_at'])) : '—');
+                    $displayTime = $b['time'] ? substr($b['time'],0,5) : '';
+                  ?>
+                  <div class="booking-item">
+                    <div class="booking-left">
+                      <span class="booking-icon <?php echo $isCoach ? 'coach' : 'class'; ?>" aria-hidden="true"></span>
+                      <div style="margin-left:10px">
+                        <div class="booking-type"><?php echo htmlspecialchars($label); ?></div>
+                        <div class="booking-name"><?php echo htmlspecialchars($name); ?></div>
+                      </div>
+                    </div>
+                    <div class="booking-right">
+                      <div class="booking-datetime"><?php echo htmlspecialchars($displayDate . ($displayTime ? ' • ' . $displayTime : '')); ?></div>
+                      <div class="booking-actions" style="margin-top:6px">
+                        <a class="btn btn-outline-primary btn-sm" href="user_bookings.php?view=<?php echo (int)$b['id']; ?>">View</a>
+                        <form method="post" action="cancel_booking.php" class="cancel-booking-form" style="display:inline-block;margin-left:6px">
+                          <input type="hidden" name="id" value="<?php echo (int)$b['id']; ?>">
+                          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                          <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php else: ?>
+              <p class="small">No recent activity to show.</p>
+            <?php endif; ?>
           </div>
         </aside>
       </section>
 
-      <footer style="padding:18px;text-align:center;color:#6b7280;font-size:13px;margin-top:18px">
+      <footer class="site-footer">
         &copy; 2025 Work-it-out Fitness & Wellness
       </footer>
     </main>
@@ -271,5 +409,8 @@ function updateProfileUI(p){
     calNode.textContent = est + ' kcal';
   }
 }
+
 </script>
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </html>

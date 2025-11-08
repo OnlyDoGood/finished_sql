@@ -78,7 +78,7 @@ function esc($s){ return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8'); }
   <title>Admin Dashboard</title>
   <link rel="stylesheet" href="../assets/css/dashboard.css">
   <style>
-    .admin-wrap{max-width:1100px;margin:20px auto}
+    .admin-wrap{max-width:1100px;margin:20px auto;background: #000;}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
     .card{background:var(--card);padding:14px;border-radius:8px;box-shadow:var(--shadow)}
     table{width:100%;border-collapse:collapse}
@@ -103,10 +103,7 @@ function esc($s){ return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8'); }
         <div class="muted">Admins: <strong><?php echo $totals['admins']; ?></strong></div>
       </div>
 
-      <div class="card">
-        <h3>Total user profiles</h3>
-        <div class="muted">Profiles: <strong><?php echo $totals['profiles']; ?></strong></div>
-      </div>
+     
     </div>
 
       <div class="card" style="margin-bottom:12px">

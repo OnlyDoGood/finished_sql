@@ -1,4 +1,101 @@
 /* Dashboard styles - professional, responsive layout */
+@import url('https://fonts.googleapis.com/css2?family=Varta:wght@300..700&display=swap');
+
+
+
+/* Base layout */
+.dashboard {
+  display: none;
+  gap: 24px;
+  font-family: "Varta", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* Additional layout classes */
+.logo-container {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.logo-image {
+  width: 140px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.header-right {
+  text-align: right;
+}
+
+.header-actions {
+  margin-top: 8px;
+}
+
+.no-margin {
+  margin: 0;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.stats-container {
+  display: flex;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.flex-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.flex-grow {
+  flex: 1;
+}
+
+.aside-fixed {
+  width: 320px;
+}
+
+/* Card styles */
+.profile-card,
+.stats-card,
+.actions-card {
+  background: var(--card);
+  padding: 18px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.profile-card h3,
+.stats-card h3,
+.actions-card h3 {
+  margin-top: 0;
+}
+
+.site-footer {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 18px;
+}
+
 :root{
   --bg: #f5f7fb;
   --card: #ffffff;
@@ -16,18 +113,21 @@
   --transition-fast: 180ms cubic-bezier(.2,.9,.2,1);
 }
 
-:root[data-theme='dark']{
-  --bg: #0b1220;
-  --card: #071024;
-  --muted: #9ca3af;
-  --accent: #60a5fa;
-  --accent-2: #06b6d4;
-  --accent-3: #06b6d4;
-  --text: #e6eef8;
-  --text-strong: #e6eef8; /* use same light color for areas that previously used darker strong text */
-  --sidebar-bg: linear-gradient(180deg,#071024,#071024);
+:root[data-theme='dark'] {
+  --bg: #1e1b4b;
+  --card: #312e81;
+  --muted: #a5b4fc;
+  --accent: #818cf8;
+  --accent-2: #6366f1;
+  --accent-3: #4f46e5;
+  --text: #e0e7ff;
+  --text-strong: #ffffff;
+  --sidebar-bg: linear-gradient(180deg, #1e1b4b, #18184a);
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
-.dashboard{display:flex;min-height:100vh;background:var(--bg);font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:var(--text);margin:0}
+body{
+  background: var(--bg);
+}
 .sidebar{width:var(--sidebar-width);background:var(--sidebar-bg);color:#fff;padding:24px;box-sizing:border-box;transition:transform var(--transition-fast), opacity var(--transition-fast)}
 .sidebar .brand{font-size:1.25rem;font-weight:700;margin-bottom:1rem}
 .sidebar nav{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
@@ -101,13 +201,13 @@
 .stat{background:#f8fafc;padding:12px;border-radius:8px;text-align:center;flex:1}
 
 /* icons spacing */
-.sidebar a .icon{font-size:18px}
+.sidebar a .icon{font-size:38px}
 
 /* responsive mobile overlay: when sidebar hidden translateX negative */
 @media (max-width:900px){
   .sidebar{position:fixed;left:0;top:0;height:100vh;z-index:50;transform:translateX(-120%);width:var(--sidebar-width);}
   .sidebar.show{transform:translateX(0)}
-  .hamburger{display:inline-block}
+  #hamburger{display:block;color: red;position: absolute;top: 20px;left: 30px;}
   .overlay{display:none}
   .overlay.show{display:block}
 }
@@ -147,3 +247,4 @@ a:focus, button:focus, input:focus, select:focus { outline: 3px solid rgba(99,10
 }
 
 /* profile-link styles removed — restored to inc/profile.css to avoid global styling conflicts */
+

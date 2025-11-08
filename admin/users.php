@@ -8,7 +8,7 @@ require_once "../config/function.php";
 <?php include "includes/header.php"?>
 
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-12" >
       <div class="card">
         <div class="card-header">
           <h4>
@@ -16,16 +16,16 @@ require_once "../config/function.php";
             <a href="users-create.php" class="btn btn-primary float-end">Add Users</a>
           </h4>
         </div>
-        <div class="card-body">
+        <div class="card-body" >
         <?= alertMessage(); ?>
-          <table class="table table-bordered table-striped">
+          <table class="table table-bordered table-striped"style="font-size:70%">
             <thead>
               <tr>
-                <th>Id</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Username</th>
                 <th>role</th>
+                <th>Goals</th>
                 <th>Is Ban</th>
                 <th>Action</th>
               </tr>
@@ -37,11 +37,13 @@ require_once "../config/function.php";
                   foreach ($users as $userItem) {
                     ?>
                     <tr>
-                      <td><?= $userItem['id']; ?></td>
                       <td><?= $userItem['name']; ?></td>
                       <td><?= $userItem['email']; ?></td>
                       <td><?= $userItem['username']; ?></td>
                       <td><?= $userItem['role']; ?></td>
+                      <td title="<?= htmlspecialchars($userItem['fitness_goals'] ?? ''); ?>">
+                        <?= !empty($userItem['fitness_goals']) ? htmlspecialchars(mb_strimwidth($userItem['fitness_goals'], 0, 60, '...')) : '&mdash;'; ?>
+                      </td>
                       <td><?= $userItem['is_ban'] ? 'Banned' : 'Active' ; ?></td>
                       <td>
                         <a href="users-edit.php?id=<?= $userItem['id']; ?>" class="btn btn-success btn-sm">Edit</a>

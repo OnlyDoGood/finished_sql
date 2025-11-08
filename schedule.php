@@ -1,3 +1,9 @@
+<?php
+if (session_status() == PHP_SESSION_NONE) session_start();
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+}
+?>
 <?php include "includes/schedule-header.php";?>
 
   <div class="hero-schedule-schedule">
@@ -19,67 +25,67 @@
     <thead>
         <tr class="table-header">
             <th>Day</th>
-            <th>6:00-7:00</th>
-            <th>7:30-8:30</th>
-            <th>9:00-10:00</th>
-            <th>10:30-11:30</th>
-            <th>12:00-1:30</th>
-            <th>5:00-7:30</th>
+            <th data-time-start="06:00">6:00-7:00</th>
+            <th data-time-start="07:30">7:30-8:30</th>
+            <th data-time-start="09:00">9:00-10:00</th>
+            <th data-time-start="10:30">10:30-11:30</th>
+            <th data-time-start="12:00">12:00-1:30</th>
+            <th data-time-start="17:00">5:00-7:30</th>
         </tr>
     </thead>
     <tbody>
         <tr >
             <td data-label="Day">Mondays</td>
-            <td data-label="6:00-7:00">Sunrise Strength with Odogwu</td>
-            <td data-label="7:30-8:30">Bootcamp with Rachel</td>
-            <td data-label="9:00-10:00">Pilates Fusion with Micheal</td>
-            <td data-label="10:30-11:30">Bootcamp with Emilly</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
-            <td data-label="5:00-7:30">800 REPs with David</td>
+            <td data-label="6:00-7:00">Sunrise Strength with Odogwu <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="7:30-8:30">Bootcamp with Rachel <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="9:00-10:00">Pilates Fusion with Micheal <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Bootcamp with Emilly <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="5:00-7:30">800 REPs with David <br><button type="button" class="book-slot-btn">Book</button></td>
         </tr>
         <tr>
             <td data-label="Day">Tuesdays</td>
-            <td data-label="6:00-7:00">Power Flow with Anna</td>
-            <td data-label="7:30-8:30">Total Body Circuit with John</td>
-            <td data-label="9:00-10:00">Pilates with Emily</td>
-            <td data-label="10:30-11:30">Fit Kids with Lisa</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
-            <td data-label="5:00-7:30">Arms & Abs with Melissa</td>
+            <td data-label="6:00-7:00">Power Flow with Anna <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="7:30-8:30">Total Body Circuit with John <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="9:00-10:00">Pilates with Emily <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Fit Kids with Lisa <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="5:00-7:30">Arms & Abs with Melissa <br><button type="button" class="book-slot-btn">Book</button></td>
         </tr>
         <tr>
             <td data-label="Day">Wednesdays</td>
-            <td data-label="6:00-7:00">Sunrise Strength with Odogwu</td>
-            <td data-label="7:30-8:30">Bootcamp with Rachel</td>
-            <td data-label="9:00-10:00">Pilates Fusion with Micheal</td>
-            <td data-label="10:30-11:30">Bootcamp with Emilly</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
-            <td data-label="5:00-7:30">Barre with Sophie</td>
+            <td data-label="6:00-7:00">Sunrise Strength with Odogwu <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="7:30-8:30">Bootcamp with Rachel <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="9:00-10:00">Pilates Fusion with Micheal <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Bootcamp with Emilly <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="5:00-7:30">Barre with Sophie <br><button type="button" class="book-slot-btn">Book</button></td>
         </tr>
         <tr>
             <td data-label="Day">Thursdays</td>
-            <td data-label="6:00-7:00">Power Flow with Anna</td>
-            <td data-label="7:30-8:30">Total Body Circuit with John</td>
-            <td data-label="9:00-10:00">Pilates with Emily</td>
-            <td data-label="10:30-11:30">Fit Kids with Lisa</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
-            <td data-label="5:00-7:30">Pound with David</td>
+            <td data-label="6:00-7:00">Power Flow with Anna <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="7:30-8:30">Total Body Circuit with John <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="9:00-10:00">Pilates with Emily <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Fit Kids with Lisa <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="5:00-7:30">Pound with David <br><button type="button" class="book-slot-btn">Book</button></td>
         </tr>
         <tr>
             <td data-label="Day">Fridays</td>
-            <td data-label="6:00-7:00">Sunrise Strength with Odogwu</td>
-            <td data-label="7:30-8:30">Bootcamp with Rachel</td>
-            <td data-label="9:00-10:00">Pilates Fusion with Micheal</td>
-            <td data-label="10:30-11:30">Bootcamp with Emilly</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
+            <td data-label="6:00-7:00">Sunrise Strength with Odogwu <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="7:30-8:30">Bootcamp with Rachel <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="9:00-10:00">Pilates Fusion with Micheal <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Bootcamp with Emilly <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
             <td data-label="5:00-7:30">The Grit Room Open Gym</td>
         </tr>
         <tr>
             <td data-label="Day">Saturdays</td>
             <td data-label="6:00-7:00">--</td>
             <td data-label="7:30-8:30">--</td>
-            <td data-label="9:00-10:00">Fit Kids with Lisa</td>
-            <td data-label="10:30-11:30">Total Body Circuit with John</td>
-            <td data-label="12:00-1:30">Wide Ride with Sarah</td>
+            <td data-label="9:00-10:00">Fit Kids with Lisa <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="10:30-11:30">Total Body Circuit with John <br><button type="button" class="book-slot-btn">Book</button></td>
+            <td data-label="12:00-1:30">Wide Ride with Sarah <br><button type="button" class="book-slot-btn">Book</button></td>
             <td data-label="5:00-7:30">The Grit Room Open Gym</td>
         </tr>
        
@@ -160,4 +166,89 @@
         <button><a href="team.php">See Trainers</a></button>
     </div>
 
+        <!-- Inline booking form (fills from JS when user clicks Book) -->
+        <section class="profile-card" style="max-width:600px;margin:24px auto;">
+            <h3>Book a class</h3>
+            <?php if (!empty($_SESSION['booking_success'])): ?>
+                <div style="color:var(--success);font-weight:600;margin-bottom:8px"><?php echo htmlspecialchars($_SESSION['booking_success']); unset($_SESSION['booking_success']); ?></div>
+            <?php endif; ?>
+            <?php if (!empty($_SESSION['booking_error'])): ?>
+                <div style="color:var(--error);font-weight:600;margin-bottom:8px"><?php echo htmlspecialchars($_SESSION['booking_error']); unset($_SESSION['booking_error']); ?></div>
+            <?php endif; ?>
+            <form id="classBookingForm" action="book_class.php" method="post">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                <input type="hidden" name="class_name" id="class_name">
+                <input type="hidden" name="trainer" id="trainer">
+                <div style="margin-bottom:8px">
+                    <label class="small">Date<br>
+                        <input type="date" name="date" id="class_date" required>
+                    </label>
+                </div>
+                <div style="margin-bottom:8px">
+                    <label class="small">Time<br>
+                        <input type="time" name="time" id="class_time" required>
+                    </label>
+                </div>
+                <div>
+                    <button class="btn" type="submit">Confirm booking</button>
+                </div>
+            </form>
+        </section>
+
 <?php include "includes/footer-2.php";?>
+<script>
+// JS to populate booking form when clicking "Book" on a schedule slot
+document.addEventListener('DOMContentLoaded', function(){
+    function getNextDateForWeekday(dayName) {
+        const days = {Sunday:0, Monday:1, Tuesday:2, Wednesday:3, Thursday:4, Friday:5, Saturday:6};
+        const target = days[dayName];
+        if (target === undefined) return null;
+        const today = new Date();
+        const todayDow = today.getDay();
+        let diff = (target - todayDow + 7) % 7;
+        if (diff === 0) diff = 7; // next occurrence (not today)
+        const next = new Date(today.getFullYear(), today.getMonth(), today.getDate() + diff);
+        return next.toISOString().slice(0,10);
+    }
+
+    document.querySelectorAll('.book-slot-btn').forEach(function(btn){
+        btn.addEventListener('click', function(e){
+            const cell = e.target.closest('td');
+            const row = e.target.closest('tr');
+            const dayCell = row.querySelector('td');
+            const dayName = dayCell ? dayCell.textContent.trim() : '';
+            // parse class and trainer from cell text (format: "Class Name with Trainer")
+            let text = cell.childNodes[0] ? cell.childNodes[0].textContent.trim() : cell.textContent.trim();
+            // remove the Book button text
+            text = text.replace(/Book$/, '').trim();
+            // split on " with " to separate trainer if present
+            let className = text;
+            let trainer = '';
+            const parts = text.split(/\swith\s/i);
+            if (parts.length > 1) { className = parts[0].trim(); trainer = parts[1].trim(); }
+
+            // get column index for time from header
+            const cellIndex = cell.cellIndex;
+            const thead = document.querySelector('.table thead');
+            let timeVal = '';
+            if (thead) {
+                const th = thead.querySelectorAll('th')[cellIndex];
+                if (th && th.dataset && th.dataset.timeStart) timeVal = th.dataset.timeStart;
+            }
+
+            // fill form
+            const form = document.getElementById('classBookingForm');
+            if (!form) return;
+            document.getElementById('class_name').value = className;
+            document.getElementById('trainer').value = trainer;
+            // set date to next occurrence of day
+            const nextDate = getNextDateForWeekday(dayName) || new Date().toISOString().slice(0,10);
+            document.getElementById('class_date').value = nextDate;
+            if (timeVal) {
+                document.getElementById('class_time').value = timeVal;
+            }
+            form.scrollIntoView({behavior:'smooth'});
+        });
+    });
+});
+</script>

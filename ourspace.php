@@ -1,4 +1,4 @@
-<?php include "includes/header-2.php";?>
+<?php include "includes/header.php";?>
 
   <div class="hero-passes">
       <h2 class="classes">OUR SPACE</h2>

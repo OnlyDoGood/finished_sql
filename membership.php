@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-include "includes/header-2.php";
+include "includes/header.php";
 ?>
 
   <div class="hero-passes"  data-aos="fade-down" data-aos-duration="1000" data-aos-delay="200">

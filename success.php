@@ -16,8 +16,21 @@
     $session_id = $_GET['session_id'];
     $temp_id = $_GET['temp_id'] ?? null;
 
-    $session = \Stripe\Checkout\Session::retrieve($session_id);
-    $payment_intent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+    // Retrieve the Checkout Session and PaymentIntent from Stripe with error handling
+    $errorMessage = null;
+    try {
+      $session = \Stripe\Checkout\Session::retrieve($session_id);
+      $payment_intent = null;
+      if (!empty($session->payment_intent)) {
+        $payment_intent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+      }
+    } catch (\Exception $e) {
+      // Log error to server error log and show a friendly message
+      error_log('Stripe API error on success.php: ' . $e->getMessage());
+      $errorMessage = 'There was a problem verifying your payment with the payment provider. Please contact support or try again.';
+      $session = null;
+      $payment_intent = null;
+    }
 
     if ($payment_intent->status === 'succeeded' && $temp_id) {
       // Fetch user record from DB
@@ -101,13 +114,20 @@
       }
   </style>
 
-  <div class="success-container">
-    <h2>🎉 Payment Successful!</h2>
-    <p>Thank you for signing up for the 
-      <strong><?= htmlspecialchars($session->metadata->plan ?? 'Membership') ?></strong>.</p>
-    <p>A confirmation has been sent to 
-      <strong><?= htmlspecialchars($session->customer_email) ?></strong>.</p>
-    <a href="dashboard.php" class="btn">Proceed to Dashboard</a>
+    <div class="success-container">
+    <?php if ($errorMessage): ?>
+      <h2>Payment verification failed</h2>
+      <p><?= htmlspecialchars($errorMessage) ?></p>
+      <p>If your card was charged, please contact support with your transaction details.</p>
+      <a href="index.php" class="btn">Return home</a>
+    <?php else: ?>
+      <h2>🎉 Payment Successful!</h2>
+      <p>Thank you for signing up for the 
+        <strong><?= htmlspecialchars($session->metadata->plan ?? 'Membership') ?></strong>.</p>
+      <p>A confirmation has been sent to 
+        <strong><?= htmlspecialchars($session->customer_email) ?></strong>.</p>
+      <a href="dashboard.php" class="btn">Proceed to Dashboard</a>
+    <?php endif; ?>
   </div>
 
   <?php include "includes/footer-2.php"; ?>

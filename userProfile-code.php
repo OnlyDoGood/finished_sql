@@ -19,6 +19,9 @@
     return $data;
   }
 
+  // Detect AJAX requests
+  $isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
   //Handle form submission
   if($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['profile'])){
     $user_id = $_SESSION['userid'];
@@ -32,8 +35,15 @@
 
     //empty field validation
     if(empty($goal) || empty($gender) || empty($age) || empty($weight) || empty($height) || empty($activity_level)){
-      $_SESSION['profile_error'] = "All fields required";
-      header("Location: login.php");
+      // keep the user on the profile page so they can correct the input
+      $msg = "All fields required";
+      if ($isAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => $msg]);
+        exit();
+      }
+      $_SESSION['profile_error'] = $msg;
+      header("Location: profile-edit.php");
       exit();
     }
 
@@ -43,22 +53,53 @@
 
     if(!$stmt){
       error_log("Prepare failed: " . $conn->error);
-      $_SESSION['profile_error'] = "Something went wrong. Refresh the page or try again later";
-      header("Location: login.php");
+      $msg = "Something went wrong. Refresh the page or try again later";
+      if ($isAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => $msg]);
+        exit();
+      }
+      // send user back to the profile page with an error message instead of kicking them to login
+      $_SESSION['profile_error'] = $msg;
+      header("Location: profile-edit.php");
       exit();
     }
 
     $stmt->bind_param("issidds", $user_id, $goal, $gender, $age, $weight, $height, $activity_level);
 
     if($stmt->execute()){
-      $_SESSION['profile_success'] = "Profile setup complete! Welcome aboard.";
-      unset($_SESSION['new_user']); // important line becaause it prevents endless loop of profile page
-      header("Location: membershipForm.php");
+      // success
+      unset($_SESSION['new_user']); // important line because it prevents endless loop of profile page
+      $successMsg = "Profile setup complete!";
+      // Build profile array to return to AJAX callers
+      $profileOut = [
+        'age' => $age,
+        'weight' => $weight,
+        'height' => $height,
+        'gender' => $gender,
+        'activity_level' => $activity_level,
+        'goal' => $goal
+      ];
+      if ($isAjax) {
+        header('Content-Type: application/json');
+        // AJAX callers should go to the dashboard after completing profile
+        echo json_encode(['success' => true, 'message' => $successMsg, 'profile' => $profileOut, 'redirect' => 'dashboard.php']);
+        exit();
+      }
+      // Non-AJAX: redirect the user to the dashboard so they see their updated profile
+      $_SESSION['profile_success'] = "$successMsg Welcome aboard.";
+      header("Location: dashboard.php");
       exit();
     }else{
       error_log("Insert failed: " . $stmt->error);
-      $_SESSION['profile_error'] = "Something went wrong while saving your profile. Refresh page or try again later.";
-      header("Location: login.php") ;
+      $msg = "Something went wrong while saving your profile. Refresh page or try again later.";
+      if ($isAjax) {
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => $msg]);
+        exit();
+      }
+      $_SESSION['profile_error'] = $msg;
+      header("Location: profile-edit.php");
       exit();
     }
   }

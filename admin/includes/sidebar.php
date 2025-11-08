@@ -42,6 +42,22 @@
           </a>
         </li>
         <li class="nav-item">
+          <a class="nav-link  " href="run_migrations.php">
+            <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+              <i class="fa fa-database text-dark text-ig"></i>
+            </div>
+            <span class="nav-link-text ms-1">Run Migrations</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link  " href="coaches.php">
+            <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
+              <i class="fa fa-users text-dark text-ig"></i>
+            </div>
+            <span class="nav-link-text ms-1">Coaches</span>
+          </a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link  " href="users-feedback.php">
             <div class="icon icon-shape icon-sm shadow border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center">
               <i class="fa fa-globe text-dark text-ig"></i>

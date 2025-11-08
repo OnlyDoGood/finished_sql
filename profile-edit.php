@@ -32,7 +32,7 @@ function v($k, $default=''){
 }
 ?>
 
-<?php include "includes/header-2.php"; ?>
+<!-- <?php include "includes/header.php"; ?> -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -53,7 +53,13 @@ function v($k, $default=''){
 <body>
   <div class="form-wrap">
     <h2>Edit Profile</h2>
-    <form action="userProfile.php" method="post">
+    <?php if (!empty($_SESSION['profile_error'])): ?>
+      <div class="error-msg" style="color:#7f1d1d;margin-bottom:12px"><?php echo htmlspecialchars($_SESSION['profile_error']); unset($_SESSION['profile_error']); ?></div>
+    <?php endif;?>
+    <?php if (!empty($_SESSION['profile_success'])): ?>
+      <div class="success-msg" style="color:#064e3b;margin-bottom:12px"><?php echo htmlspecialchars($_SESSION['profile_success']); unset($_SESSION['profile_success']); ?></div>
+    <?php endif;?>
+  <form action="userProfile-code.php" method="post">
       <div class="form-row">
         <label for="age">Age</label>
         <input id="age" name="age" type="number" min="10" max="120" value="<?php echo v('age'); ?>" required>
@@ -103,7 +109,7 @@ function v($k, $default=''){
 
       <div class="actions">
         <button class="btn" type="submit" name="profile">Save Profile</button>
-        <a class="btn-outline" href="dashboard.php">Cancel</a>
+        <a class="btn-outline" href="dashboard.php">Back</a>
       </div>
     </form>
   </div>

@@ -43,6 +43,10 @@ if(isset($_POST['updateUser'])){
     $username = validate($_POST["username"]);
     $email = validate($_POST["email"]);
     $password = validate($_POST["password"]);
+    // New admin-editable goal fields
+    $fitness_goals = $_POST['fitness_goals'] ?? '';
+    $weight_goal_raw = $_POST['weight_goal'] ?? '';
+    $target_date_raw = $_POST['target_date'] ?? '';
     $role= validate($_POST["role"]);
     $is_ban = validate($_POST["is_ban"]) ? 1 : 0;
     $hashed_password = password_hash($password,PASSWORD_DEFAULT);
@@ -59,14 +63,24 @@ if(isset($_POST['updateUser'])){
     }
 
 
-    $stmt = $conn->prepare("UPDATE users SET name = ?,username = ?,email = ?,password = ?,role = ?, is_ban = ? WHERE id= ? ");
+    // For simplicity and to correctly set NULLs when fields are empty, build a safe escaped update query.
+    $nameEsc = $conn->real_escape_string($name);
+    $usernameEsc = $conn->real_escape_string($username);
+    $emailEsc = $conn->real_escape_string($email);
+    $passwordEsc = $conn->real_escape_string($hashed_password);
+    $roleEsc = $conn->real_escape_string($role);
+    $fitnessEsc = $conn->real_escape_string($fitness_goals);
+    $weight_goal = ($weight_goal_raw !== '' && $weight_goal_raw !== null) ? (float)$weight_goal_raw : 'NULL';
+    $target_date = (!empty($target_date_raw)) ? "'" . $conn->real_escape_string($target_date_raw) . "'" : 'NULL';
 
-    $stmt->bind_param("sssssii", $name, $username, $email, $hashed_password,$role, $is_ban, $userId);
+    $sql = "UPDATE users SET name = '$nameEsc', username = '$usernameEsc', email = '$emailEsc', password = '$passwordEsc', role = '$roleEsc', is_ban = $is_ban, ";
+    $sql .= "fitness_goals = '" . $fitnessEsc . "', weight_goal = $weight_goal, target_date = $target_date " ;
+    $sql .= "WHERE id = " . (int)$userId;
 
-    if($stmt->execute()){
+    if ($conn->query($sql)) {
       redirect('users-edit.php?id='.$userId, 'User/Admin Updated successfully');
-    }else{
-      redirect("users-create.php", "Something went wrong");
+    } else {
+      redirect("users-edit.php?id=".$userId, "Something went wrong: " . $conn->error);
     }
   }
 }

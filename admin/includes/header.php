@@ -22,6 +22,7 @@
 
   <!-- CSS Files -->
   <link id="pagestyle" href="assets/css/soft-ui-dashboard.css?v=1.1.0" rel="stylesheet" />
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 
 <body class="g-sidenav-show  bg-gray-100">
@@ -32,7 +33,7 @@
 
       <?php include "navbar.php"?>
 
-        <div class="container-fluid py-4">
+        <div class="container-fluid py-2">
 
         
 

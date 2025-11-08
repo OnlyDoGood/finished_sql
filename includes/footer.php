@@ -11,7 +11,6 @@
             <p>© 2025 Work-it-out Fittness & Wellness | All Rights Reserved
                 Website by Odg Odoogwu Desmond</p>
         </div>
-        <a href="logout.php">LOGOUT</a>
     </footer>
 
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
@@ -19,6 +18,7 @@
         AOS.init();
 
     </script>
+    <script src="assets/js/script.js"></script>
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </body>
